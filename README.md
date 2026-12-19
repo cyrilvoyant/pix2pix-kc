@@ -10,16 +10,28 @@ Télécharger le dépôt (bouton **Code**, puis **Download ZIP**), le décompres
 dans le dossier et taper :
 
 ```matlab
-publish('pix2pix.m')
+lancer
 ```
 
-Le rapport `html/pix2pix.html` montre le format des données, les prévisions, les erreurs et
-l'indice gamma. MATLAB R2020b ou plus récent, sans boîte à outils.
+Le rapport `html/pix2pix.html` est calculé, puis une fenêtre propose de l'ouvrir dans le navigateur : format des données, prévisions, erreurs et
+indice gamma. MATLAB R2020b ou plus récent, sans boîte à outils.
+
+## Autre année, autres pixels
+
+Les poids ne changent pas. Remplacer seulement les données, dans le même format, et régler le
+haut de `pix2pix.m` :
+
+* `series_file` : à la place de `kc_sirta.mat`, un fichier avec `kc` (T x P, toute l'année au pas
+  de 15 min depuis le 1er janvier 00:00 UTC, T = 35040 ou 35136), `year` et `pixel` (1 x P) ;
+* `maps_file` : à la place de `kc_maps.mat`, un fichier avec `kc` (T x 65536, au moins les 24 h
+  avant l'origine et les 6 h après), `start` (datenum UTC de la première ligne) et `year` ;
+* `t0` : l'origine des exemples (une heure ronde UTC présente dans les deux fichiers).
 
 ## Fichiers
 
 | fichier | contenu |
 |---|---|
+| `lancer.m` | lance l'exemple et ouvre le rapport à la fin |
 | `pix2pix.m` | l'exemple complet |
 | `forecast.m` | `F = forecast(kc, t, pixels)` : les quatre prévisions à chaque heure ronde |
 | `metric.m` | `S = metric(mes, pred, pers)` : RMSE, MAE, MBE, NICE à partir de deux vecteurs |
