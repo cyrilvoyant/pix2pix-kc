@@ -17,16 +17,35 @@ lancer
 gamma), dans le même dossier, avec ses figures (`pix2pix*.png`). Quand c'est fini, une fenêtre « Rapport prêt » s'affiche : cliquer sur **Ouvrir** pour le
 voir dans le navigateur. MATLAB R2020b ou plus récent, sans boîte à outils.
 
-## Autre année, autres pixels
+## Tester sur une autre année
 
-Les poids ne changent pas. Remplacer seulement les données, dans le même format, et régler le
-haut de `pix2pix.m` :
+Les poids ne changent pas. On remplace seulement les deux fichiers d'exemple par les siens.
 
-* `series_file` : à la place de `kc_sirta.mat`, un fichier avec `kc` (T x P, toute l'année au pas
-  de 15 min depuis le 1er janvier 00:00 UTC, T = 35040 ou 35136), `year` et `pixel` (1 x P) ;
-* `maps_file` : à la place de `kc_maps.mat`, un fichier avec `kc` (T x 65536, au moins les 24 h
-  avant l'origine et les 6 h après), `start` (datenum UTC de la première ligne) et `year` ;
-* `t0` : l'origine des exemples (une heure ronde UTC présente dans les deux fichiers).
+**1. La série** (à la place de `kc_sirta.mat`) : les valeurs de $k_c$ d'un pixel pendant une année.
+
+* `kc` : une colonne, une ligne par quart d'heure, du 1er janvier 00:00 UTC au 31 décembre 23:45
+  (35040 lignes, 35136 si l'année est bissextile). `NaN` si la valeur manque.
+* `year` : l'année, par exemple 2025.
+* `pixel` : le numéro du pixel (32897 pour le SIRTA).
+
+**2. Les images** (à la place de `kc_maps.mat`) : quelques heures d'images entières, pour comparer
+une image prévue à l'image mesurée (gamma).
+
+* `kc` : une ligne par quart d'heure, une colonne par pixel de l'image, soit 65536 colonnes
+  (256 x 256). Il faut au moins 30 heures d'images : les 24 h avant l'heure de prévision
+  (l'historique) et les 6 h après (pour comparer). L'exemple fourni couvre les 14 et 15 juillet
+  2024, soit 192 lignes.
+* `start` : la date de la première ligne, en datenum UTC, par exemple `datenum(2024, 7, 14)`.
+
+Pour voir une ligne `k` comme une image : `imagesc(reshape(kc(k, :), 256, 256)')`.
+
+**3. En haut de `pix2pix.m`**, changer trois lignes :
+
+* `series_file` et `maps_file` : les noms des deux nouveaux fichiers ;
+* `t0` : l'heure de prévision des exemples, une heure ronde présente dans les deux fichiers, par
+  exemple `datetime(2025, 7, 15, 10, 0, 0)`.
+
+Puis taper `lancer`.
 
 ## Fichiers
 

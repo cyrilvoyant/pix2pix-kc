@@ -19,8 +19,8 @@
 % pas.
 
 %% Réglages
-series_file = 'kc_sirta.mat';              % série : kc (T x P), year, pixel
-maps_file   = 'kc_maps.mat';               % images : kc (T x 65536), start, year
+series_file = 'kc_sirta.mat';              % série : kc (T x 1), year, pixel
+maps_file   = 'kc_maps.mat';               % images : kc (T x 65536), start
 t0  = datetime(2024, 7, 15, 10, 0, 0);     % origine des exemples A4 et B (heure ronde UTC)
 dta = 2; dI = 0.1;                         % critères du gamma : pixels et kc
 
