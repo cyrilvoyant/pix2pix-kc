@@ -2,13 +2,13 @@
 % À lancer avec publish('pix2pix.m') : le rapport html/pix2pix.html
 % contient le code, les résultats et les figures.
 %
-% Quatre méthodes : persistance, BLEND-LS, CLIPER et ELM. Poids 2024 :
+% Quatre méthodes : persistance, BLEND-LS, CLIPER et ELM. Poids 2024, les
+% mêmes pour tous les pixels :
 %
 %   weight_elm.mat     W (2000 x 100), b (2000 x 1), beta (2000 x 24),
 %                      beta0 (1 x 24), cap
-%   lambda_cliper.mat  rho et m (24 horizons x 65536 pixels)
-%   lambda_blend.mat   lambda (96 quarts d'heure x 24 horizons x 65536
-%                      pixels, entier de 0 à 255 : lambda = valeur / 255)
+%   lambda_cliper.mat  rho et m (1 x 24, un par horizon)
+%   lambda_blend.mat   lambda (96 quarts d'heure x 24 horizons)
 %
 % Partie A : une série (le pixel du SIRTA, 2024), erreurs selon l'horizon.
 % Partie B : deux images (mesure et prévision), erreurs et indice gamma.

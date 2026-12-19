@@ -26,8 +26,8 @@ l'indice gamma. MATLAB R2020b ou plus récent, sans boîte à outils.
 | `gamma_index.m` | `[gmean, gpr] = gamma_index(mes, pred, dta, dI)` : gamma entre deux images |
 | `solar_elevation.m` | hauteur du soleil au centre des pixels |
 | `weight_elm.mat` | ELM : `W` (2000 x 100), `b` (2000 x 1), `beta` (2000 x 24), `beta0` (1 x 24), `cap` |
-| `lambda_cliper.mat` | CLIPER : `rho` et `m` (24 horizons x 65536 pixels) |
-| `lambda_blend.mat` | BLEND-LS : `lambda` (96 quarts d'heure x 24 horizons x 65536 pixels), entier de 0 à 255, $\lambda$ = valeur / 255 |
+| `lambda_cliper.mat` | CLIPER : `rho` et `m` (1 x 24, un par horizon) |
+| `lambda_blend.mat` | BLEND-LS : `lambda` (96 quarts d'heure x 24 horizons) |
 | `kc_sirta.mat` | exemple : la série du SIRTA en 2024 (`kc` 35136 x 1, `year`, `pixel`) |
 | `kc_maps.mat` | exemple : toutes les images des 14 et 15 juillet 2024 (`kc` 192 x 65536, `start`, `year`) |
 
@@ -46,16 +46,21 @@ $k_c$ absent vaut 1 en entrée ; seules les cibles avec le soleil à 5 degrés o
 $x_k$ : $k_c$ à l'origine $k$, $h$ : horizon (pas de 15 min).
 
 * Persistance : $\hat y_{k+h} = x_k$.
-* BLEND-LS : $\hat y_{k+h} = \lambda\, x_k + (1 - \lambda)\, x_{k+h-96}$, un $\lambda$ par pixel,
-  horizon et quart d'heure de la cible.
-* CLIPER : $\hat y_{k+h} = \rho_h\, x_k + (1 - \rho_h)\, m_h$, par pixel et horizon.
+* BLEND-LS : $\hat y_{k+h} = \lambda\, x_k + (1 - \lambda)\, x_{k+h-96}$, un $\lambda$ par horizon
+  et par quart d'heure de la cible, $\lambda = \sum (C - Y)(C - P) / \sum (C - P)^2$ borné à
+  $[0, 1]$ ($P = x_k$, $C = x_{k+h-96}$, $Y = y_{k+h}$).
+* CLIPER : $\hat y_{k+h} = \rho_h\, x_k + (1 - \rho_h)\, m_h$, $\rho_h$ corrélation entre $x_k$ et
+  $y_{k+h}$, $m_h$ moyenne de $y$.
 * ELM : $\mathbf u_k$ = les 96 dernières valeurs de $x$ et 4 horloges
   ($\sin$, $\cos$ du quart d'heure du jour et du jour de l'année),
   $\hat{\mathbf y}_k = \min(\max(\max(0, W\mathbf u_k + \mathbf b)^\top \beta + \beta_0, 0), c)$,
   2000 neurones cachés, un seul modèle pour tous les pixels, appris sur 35040 couples
   (pixel, instant) de 2024 tirés au hasard.
 
-Tous les poids ont été appris sur 2024.
+Comme l'ELM, BLEND-LS et CLIPER utilisent un seul jeu de paramètres pour tous les pixels, appris
+sur 2024 (sommes cumulées sur 4096 pixels tirés au hasard). Par rapport à des paramètres par
+pixel, l'erreur ne change presque pas (RMSE + 0,3 %) et les mêmes poids s'appliquent à d'autres
+années ou d'autres images.
 
 ## Métriques
 

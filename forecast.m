@@ -10,7 +10,7 @@ function F = forecast(kc, t, pixels, origins)
 %   F.pers, F.blend, F.cliper, F.elm : N x 24 x P, prévisions
 %   Une prévision demande les 24 h qui précèdent l'origine. La nuit (soleil à 2 degrés ou
 %   moins), un kc absent vaut 1 en entrée. Poids lus dans weight_elm.mat, lambda_cliper.mat
-%   et lambda_blend.mat.
+%   et lambda_blend.mat ; les mêmes pour tous les pixels.
 E = load('weight_elm.mat'); C = load('lambda_cliper.mat'); B = load('lambda_blend.mat');
 t = t(:); [T, P] = size(kc); pixels = double(pixels(:)');
 el = solar_elevation(t, pixels);
@@ -22,14 +22,14 @@ nd = round(days(dateshift(t(1), 'start', 'year', 'next') - y0(1)));   % 365 ou 3
 o = find(mod(q, 4) == 0 & (1:T)' >= 97);                    % heures rondes avec 24 h d'historique
 if nargin > 3, o = o(ismember(t(o), origins(:))); end
 N = numel(o); F.time = t(o); F.horizon = 15 * (1:24);
-lam = reshape(double(B.lambda(:, :, pixels)) / 255, 96 * 24, P);   % lambda BLEND-LS
-rho = double(C.rho(:, pixels)); m = double(C.m(:, pixels));        % CLIPER
+lam = B.lambda;                                             % BLEND-LS : 96 quarts d'heure x 24 horizons
+rho = C.rho(:); m = C.m(:);                                 % CLIPER : 24 horizons
 [F.mes, F.pers, F.blend, F.cliper, F.elm] = deal(nan(N, 24, P, 'single'));
 for n = 1:N
     i = o(n); r = i + (1:24); in = r <= T;
     F.mes(n, in, :) = reshape(y(r(in), :), 1, nnz(in), P);
     xi = x(i, :);
-    L = lam(mod(q(i) + (1:24)', 96) + 1 + 96 * (0:23)', :);       % 24 x P
+    L = lam(mod(q(i) + (1:24)', 96) + 1 + 96 * (0:23)');          % 24 x 1
     F.pers(n, :, :) = reshape(repmat(xi, 24, 1), 1, 24, P);
     F.blend(n, :, :) = reshape(L .* xi + (1 - L) .* x(i - 96 + (1:24), :), 1, 24, P);
     F.cliper(n, :, :) = reshape(rho .* xi + (1 - rho) .* m, 1, 24, P);
