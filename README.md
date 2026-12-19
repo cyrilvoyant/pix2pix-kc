@@ -26,7 +26,9 @@ Les poids ne changent pas. On remplace seulement les deux fichiers d'exemple par
 * `kc` : une colonne, une ligne par quart d'heure, du 1er janvier 00:00 UTC au 31 décembre 23:45
   (35040 lignes, 35136 si l'année est bissextile). `NaN` si la valeur manque.
 * `year` : l'année, par exemple 2025.
-* `pixel` : le numéro du pixel (32897 pour le SIRTA).
+* `pixel` : le numéro du pixel (32897 pour le SIRTA). Il sert seulement à retrouver la latitude
+  et la longitude du pixel, donc la hauteur du soleil : elle dit quand c'est la nuit et quelles
+  valeurs sont notées. Les modèles eux-mêmes n'utilisent pas la position.
 
 **2. Les images** (à la place de `kc_maps.mat`) : quelques heures d'images entières, pour comparer
 une image prévue à l'image mesurée (gamma).
@@ -68,6 +70,12 @@ Puis taper `lancer`.
 `kc` : une ligne par pas de 15 min (UTC), une colonne par pixel, `NaN` si absent. Pixel
 $p = 256\,(\text{ligne} - 1) + \text{colonne}$, ligne 1 au nord, colonne 1 à l'ouest ; le SIRTA est
 $p = 32897$. Une ligne de `kc_maps.mat` en image : `reshape(kc(k, :), 256, 256)'`.
+
+Du numéro de pixel à la position (`solar_elevation.m`) : ligne $i$ et colonne $j$ comptées depuis 0,
+$\text{lat} = 48{,}713 - (i - 128)\,2{,}5 / 111{,}2$ et
+$\text{lon} = 2{,}208 + (j - 128)\,2{,}5 / (111{,}2 \cos \text{lat})$ (plan tangent centré sur le
+SIRTA, pixels de 2,5 km, position approchée surtout aux bords). La position sert seulement au
+calcul de la hauteur du soleil.
 
 Règles : une prévision demande les 24 h qui précèdent ; la nuit (soleil à 2 degrés ou moins), un
 $k_c$ absent vaut 1 en entrée ; seules les cibles avec le soleil à 5 degrés ou plus sont notées
