@@ -4,158 +4,126 @@ MATLAB code and 2024 weights to forecast the clear-sky index $k_c$ on 256 x 256 
 (2.5 km pixels, centred on the SIRTA observatory near Paris), every 15 min, at 24 horizons from
 +15 min to +6 h. Each pixel is forecast from its own past only (no spatial information).
 
-Six methods are included: persistence, BLEND-LS, CLIPER and three extreme learning machines
-(ELM S1, S2, S3). The code also computes the error metrics used in the study (RMSE, MAE, MBE,
-NICE, gamma index) and draws the figures.
+Four methods are included: persistence, BLEND-LS, CLIPER and an extreme learning machine (ELM).
+The code also computes the error metrics used in the study (RMSE, MAE, MBE, NICE, gamma index)
+and draws the figures.
 
-The repository contains the forecasting and scoring code and the fitted weights. It does not
-contain any data, nor the training code.
+Everything needed is in the repository: the code, the weights and two example data files.
+`publish('pix2pix.m')` runs right after cloning. The training code is not included.
 
 ## Contents
 
 ```
-pix2pix.m          main script: forecasts, errors, figures (run it with publish)
+pix2pix.m          main script: data format, forecasts, errors, figures (run it with publish)
+kc_sirta.mat       example 1: one time series, the SIRTA pixel, 2024 (50 kB)
+kc_maps.mat        example 2: all 65536 pixels, 14 and 15 July 2024 (22 MB)
+weights/
+  elm.mat            ELM: seed of the hidden layer, output weights (one model for all pixels)
+  cliper.mat         CLIPER: rho and mean, 24 x 65536
+  blend_ls/          BLEND-LS: 128 files blend_ls_00001_00512.mat ... blend_ls_65025_65536.mat
 matlab/            functions
   prepare_inputs.m   kc time series -> model inputs (fixed rules below)
-  forecast.m         the six forecasts for every round UTC hour
+  forecast.m         the four forecasts for every round UTC hour
   load_weights.m     reads the weights of the requested pixels
-  elm_layer.m        rebuilds the hidden layer of an ELM from its seed
+  elm_layer.m        rebuilds the hidden layer of the ELM from its seed
   elm_predict.m      ELM forward pass
   calendar_clocks.m  calendar inputs of the ELM
   solar_elevation.m  solar elevation
   pixel_grid.m       approximate latitude and longitude of the pixels
-  metric.m           RMSE, MAE, MBE, NICE, gamma index, per horizon and method
-  gamma_map.m        2D gamma index of one map
+  metric.m           RMSE, MAE, MBE, NICE per horizon and method (time series)
   score_image.m      errors of one forecast map against the measured map (RMSE, MAE, MBE, gamma)
+  gamma_map.m        2D gamma index of one map
   plot_metric.m      metrics versus horizon
   method_colors.m    one colour per method
   new_figure.m       figure of a given size
   measured_color.m   colour of the measured curve (black or white, depending on the theme)
-examples/          four example scripts
-weights/           put the weights here (see below)
 LICENSE.md, CITATION.cff
 ```
 
 ## Requirements
 
-MATLAB R2020b or later. No toolbox.
-About 4 GB of disk space for the weights. Memory: one year for one image row (256 pixels)
-needs about 4 GB of RAM.
+MATLAB R2020b or later. No toolbox. About 350 MB of disk space. Part B of `pix2pix.m` (full
+maps) needs about 4 GB of RAM.
 
-## What to put in the local folder
+## Running it
 
-After cloning the repository and downloading the weights, the folder must look like this:
+1. Clone the repository (or download it as a zip) and open MATLAB in its folder.
+2. In the Command Window:
 
-```
-pix2pix/
-  pix2pix.m
-  matlab/              (from the repository)
-  examples/            (from the repository)
-  weights/
-    s1.mat
-    s2.mat
-    cliper.mat
-    s3/                128 files s3_00001_00512.mat ... s3_65025_65536.mat
-    blend_ls/          128 files blend_ls_00001_00512.mat ... blend_ls_65025_65536.mat
-  kc_sirta.mat         SIRTA pixel, 2024 (in the repository)
-  kc_data.mat          your data (see below)
-```
+   ```matlab
+   publish('pix2pix.m')
+   web('html/pix2pix.html')
+   ```
 
-The weights are not stored on GitHub (about 3 GB). They are sent on request by the authors as
-two zip files, `weights_2024_part1.zip` and `weights_2024_part2.zip`. Unzip both in the
-repository folder: together they create `weights/` as above.
+   MATLAB runs the script section by section and writes a report, `html/pix2pix.html`, with the
+   code, the printed results and every figure. Typing `pix2pix` instead runs the same script
+   without the report. It takes about one minute.
 
-`kc_sirta.mat` (the SIRTA pixel, 2024, 50 kB) comes with the repository: `pix2pix.m` and
-`example_1_sirta.m` run on it as soon as the weights are unzipped. Larger example files, ready to
-use, can be sent with the weights (`example_data.zip`). Unzip it in
-the repository folder:
+The script has two parts.
 
-| file | content | used by |
-|---|---|---|
-| `kc_data.mat` | image row 129 (256 pixels, through the SIRTA), 2024 | `pix2pix.m` with `data_file = 'kc_data.mat'` |
-| `kc_row129.mat` | same as `kc_data.mat` | `examples/example_2_row.m` |
-| `kc_map_2days.mat` | all 65536 pixels, 14 and 15 July 2024 | `examples/example_3_map.m` |
-| `kc_my_pixels.mat` | 3 x 3 pixels around the SIRTA, 2024 | `examples/example_4_my_pixels.m` |
+* **Part A, one time series** (`kc_sirta.mat`): shows the data format, prepares the inputs,
+  computes the four forecasts at every round UTC hour of 2024, then RMSE, MAE, MBE, NICE$^1$,
+  NICE$^2$, NICE$^3$ and NICE$^\Sigma$ versus horizon; plots one forecast, a series at a fixed
+  horizon and scatter plots.
+* **Part B, full maps** (`kc_maps.mat`): shows the map format, forecasts the whole image from
+  15 July 2024 at 10:00 UTC, compares each forecast map (map2) with the measured map at the same
+  time (map1): RMSE, MAE, MBE, mean gamma and gamma passing rate, for the 24 horizons.
 
-The examples load their file from their own folder: copy the `kc_*.mat` files used by an example
-into `examples/` before running it. With these files, `publish('pix2pix.m')` runs as is; with your
-own data, write a file in the same format (next section).
+The gamma criteria are set in section 1: `dta` (pixels, default 2) and `dI` ($k_c$, default 0.1,
+i.e. 10 % of a clear sky). Results are saved to `pix2pix_results.mat`.
 
-## Input data
+## Data format
 
-One MATLAB file with three variables:
+**Time series** (example `kc_sirta.mat`), one MATLAB file with three variables:
 
 | variable | size | content |
 |---|---|---|
-| `kc` | T x P | measured $k_c$, one row per 15-min step of the whole year, from 1 January 00:00 UTC (T = 35040, or 35136 in a leap year). `NaN` = missing. |
+| `kc` | T x P single | measured $k_c$, one row per 15-min step of the whole year, from 1 January 00:00 UTC (T = 35040, or 35136 in a leap year), one column per pixel. `NaN` = missing. |
 | `year` | 1 x 1 | the year |
 | `pixels` | 1 x P | pixel number of each column of `kc` |
 
-Pixel numbers: the image is numbered row by row from the north-west corner,
+For instance, at the SIRTA on 15 July 2024: `kc(18857) = 0.787` is 15 July 10:00 UTC (row
+$96 \times 196 + 40 + 1$), and the night rows are `NaN`.
+
+**Maps** (example `kc_maps.mat`):
+
+| variable | size | content |
+|---|---|---|
+| `kc` | T x 65536 single | one row per 15-min step, one column per pixel $p = 1, \dots, 65536$. `NaN` = missing. |
+| `start` | 1 x 1 | datenum (UTC) of the first row |
+| `year` | 1 x 1 | the year |
+
+Row `k` as an image (north up, west left): `reshape(kc(k, :), 256, 256)'`. A forecast needs the
+24 h before its origin, so two days of maps give forecasts for the second day.
+
+**Pixel numbers.** The image is numbered row by row from the north-west corner,
 
 $$p = 256\,(\text{row} - 1) + \text{column}, \qquad p = 1, \dots, 65536 .$$
 
 Row 1 is the northern edge, column 1 the western edge. The SIRTA is the centre of the image:
-row 129, column 129, $p = 32897$. Row 129 is $p = 32769, \dots, 33024$.
+row 129, column 129, $p = 32897$.
 
 Times are UTC. Night values may be missing (`NaN`): the rules below handle them.
 
-To forecast a single day on many pixels (a full map, for instance), a year is not needed: give
-two days of data and their start time, `prepare_inputs(kc, year, pixels, start)` (see
-`examples/example_3_map.m`).
-
-## Running it, step by step
-
-1. Put the weights and `kc_data.mat` in the folder as shown above.
-2. Open MATLAB in the repository folder.
-3. If needed, edit section 1 of `pix2pix.m` (name of the data file, horizon of the series
-   plots).
-4. In the Command Window:
-
-   ```matlab
-   publish('pix2pix.m')
-   ```
-
-   MATLAB runs the script section by section and writes a report, `html/pix2pix.html`, with the
-   code, the printed results and every figure. Open it in a web browser:
-
-   ```matlab
-   web('html/pix2pix.html')
-   ```
-
-   Typing `pix2pix` instead runs the same script without the report.
-
-The script
-
-* checks that the weight files it needs are there and lists them (section 2),
-* prepares the inputs (section 3),
-* computes the six forecasts at every round UTC hour of the year (section 4),
-* computes the errors per horizon and draws them (section 5),
-* draws one full forecast at 15-min steps, a series at a fixed horizon, scatter plots and,
-  for a row of pixels, an image of the row through one day (sections 6 to 9),
-* saves everything to `pix2pix_results.mat` (section 10).
-
-The examples in `examples/` work the same way (`cd examples`, then for instance
-`publish('example_1_sirta.m')`):
-
-| script | what it does |
-|---|---|
-| `example_1_sirta.m` | one pixel (SIRTA): forecasts, series, scatter plot, errors versus horizon |
-| `example_2_row.m` | image row 129: errors with the gamma index along the row, image of the row through one day |
-| `example_3_map.m` | full 256 x 256 map from one origin, measured and forecast maps, 2D gamma index of each method |
-| `example_4_my_pixels.m` | pixels chosen by row and column, one month of origins, export to a CSV table |
-| `example_5_one_image.m` | one measured image and one forecast image (256 x 256) for the same time: scores and gamma map (run example 3 first) |
-
-The functions can also be called directly:
+## Calling the functions
 
 ```matlab
 addpath('matlab')
-load('kc_data.mat')                                   % kc, year, pixels
+load('kc_sirta.mat')                                  % kc, year, pixels
 D = prepare_inputs(kc, year, pixels);
-F = forecast(D, 'weights');                           % F.pred: origins x 24 x pixels x 6
+F = forecast(D, 'weights');                           % F.pred: origins x 24 x pixels x 4
 [lat, lon] = pixel_grid();
 R = metric(F.measured, F.pred, F.time, lat(pixels), lon(pixels));
 plot_metric(R, F.horizon, F.methods)
+
+load('kc_maps.mat')                                   % kc, start, year
+D = prepare_inputs(kc, year, 1:65536, start);
+t0 = datetime(year, 7, 15, 10, 0, 0);
+F = forecast(D, 'weights', 'start', t0, 'end', t0 + minutes(1));
+img = @(v) reshape(v, 256, 256)';
+map1 = img(squeeze(F.measured(1, 4, :)));             % measured, 11:00
+map2 = img(squeeze(F.pred(1, 4, :, 4)));              % ELM forecast for 11:00
+S = score_image(map1, map2, t0 + minutes(60), 2, 0.1) % RMSE, MAE, MBE, gamma, GPR
 ```
 
 ## Output of `forecast`
@@ -164,8 +132,8 @@ plot_metric(R, F.horizon, F.methods)
 |---|---|---|
 | `time` | N x 1 | origin times (datenum, UTC); target of horizon h: `time + horizon(h)/1440` |
 | `horizon` | 1 x 24 | 15, 30, ..., 360 minutes |
-| `methods` | 1 x 6 | persistence, blend_ls, elm_s1, elm_s2, elm_s3, cliper |
-| `pred` | N x 24 x P x 6 | forecasts |
+| `methods` | 1 x 4 | persistence, blend_ls, cliper, elm |
+| `pred` | N x 24 x P x 4 | forecasts |
 | `measured` | N x 24 x P | measured $k_c$ at the target |
 | `support` | N x 24 x P | true where the point is scored |
 | `valid` | N x 24 x P | measured and elevation >= 5 degrees (neighbours for the gamma index) |
@@ -183,7 +151,7 @@ These rules were used for the 2024 results and are applied by the code:
 * **Scores only by day.** A target is scored only if the solar elevation at the target time and
   pixel is at least 5 degrees and $k_c$ is measured. `metric` computes the elevation itself from
   the origin times and the pixel positions, so night points never enter the scores.
-* **Same points for all methods.** A point is scored only if all methods have a forecast.
+* **Same points for all methods.** A point is scored only if all four methods have a forecast.
 * Daytime gaps are not filled: a missing value in the last 24 h of a pixel gives no ELM
   forecast for that origin.
 
@@ -227,32 +195,34 @@ $$\mathbf u_k = \left(\frac{x_{k-95} - \mu}{\sigma}, \dots, \frac{x_k - \mu}{\si
 \sin\tfrac{2\pi d_k}{96}, \cos\tfrac{2\pi d_k}{96}, \sin\tfrac{2\pi j_k}{J}, \cos\tfrac{2\pi j_k}{J}\right),$$
 
 where $d_k$ is the quarter hour of the day, $j_k$ the day of the year (from 0) and $J$ the number
-of days of the year. With $W$ (500 x 100) and $\mathbf b$ (500) drawn uniformly in $[-1, 1]$ and
-$[0, 1]$,
+of days of the year. With $N_h = 2000$ hidden units, $W$ ($N_h \times 100$) and $\mathbf b$
+($N_h$) drawn uniformly in $[-1, 1]$ and $[0, 1]$,
 
 $$\mathbf z_k = \max(0,\; W \mathbf u_k + \mathbf b), \qquad
 \hat y_{k+h} = \min\!\big(\max(0,\; s_h\, \boldsymbol\beta_h^\top \mathbf z_k + m_h),\; c\big),$$
 
-for the 24 horizons at once. $\boldsymbol\beta$ (500 x 24) is obtained by ridge regression on the
-standardised targets (mean $m_h$, standard deviation $s_h$), $c$ is the maximum of the training
-series.
+for the 24 horizons at once. $\boldsymbol\beta$ ($N_h \times 24$) is obtained by ridge regression
+on the standardised targets (mean $m_h$, standard deviation $s_h$), $c$ is the maximum of the
+training data. The model has $125\,N_h = 250\,000$ weights: $101\,N_h$ random ones (rebuilt from
+the seed) and $24\,N_h = 48\,000$ fitted ones.
 
-Training protocol (2024, 15-min steps): 500 hidden neurons; one ridge parameter shared by the
+Training (2024, 15-min steps): one model for all pixels, fitted on 35040 (pixel, time) samples
+drawn at random over the image and the year (seed 20261216); one ridge parameter shared by the
 24 outputs, chosen in $\{10^{-8}, \dots, 10^{6}\}$ by 5-fold time-ordered cross-validation
 (each fold trained on the past only), the validation error counting daytime targets only;
-10 random hidden layers tried, the one with the lowest cross-validation error kept; final fit
-on the whole year. The three variants:
+10 random hidden layers tried (seeds 20261216 to 20261225), the one with the lowest
+cross-validation error kept (seed 20261223, $\lambda = 10^4$); final fit on all samples. These
+seeds are stored in `weights/elm.mat` (`seed`, `sample_seed`, `trial_seeds`).
 
-* **S1**: one model, trained at the SIRTA pixel, used for every pixel;
-* **S2**: one model, trained on 35040 (pixel, time) samples drawn at random over the image and
-  the year, used for every pixel;
-* **S3**: one model per pixel, trained on that pixel.
+Why this model: the study compared one model trained at the SIRTA pixel only, one model per
+pixel (65536 models, 2.8 GB of weights) and this single model trained on pixels drawn over the
+whole image. The single model was within 2 % of the per-pixel models (mean NICE$^\Sigma$ 0.803
+against 0.785 with 500 hidden units) for a 45 kB file. With 2000 hidden units and the same
+training it reaches 0.789.
 
-At the SIRTA, S1 and S3 are the same model.
-
-The hidden layer of each model is stored as its seed. `elm_layer` rebuilds it with a 32-bit
-generator (Mulberry32) that gives the same numbers on every machine. The MATLAB forecasts match
-the reference implementation used for the study to within $10^{-7}$.
+The hidden layer is stored as its seed. `elm_layer` rebuilds it with a 32-bit generator
+(Mulberry32) that gives the same numbers on every machine. The MATLAB forecasts match the
+reference implementation used for the study to within $10^{-7}$.
 
 ## Error metrics
 
@@ -265,22 +235,20 @@ For each horizon and method, over the scored points ($e = \hat y - y$):
 | MBE | $\frac1n \sum e$ | closer to 0 is better |
 | NICE$^k$, $k = 1, 2, 3$ | $\left(\sum \lvert e\rvert^k \,/\, \sum \lvert e_{\text{pers}}\rvert^k\right)^{1/k}$ | lower is better |
 | NICE$^\Sigma$ | $(\text{NICE}^1 + \text{NICE}^2 + \text{NICE}^3)/3$ | lower is better |
-| mean gamma | mean of $\gamma$ over the scored pixels | lower is better |
-| gamma passing rate | share of scored pixels with $\gamma \le 1$ | higher is better |
+| mean gamma | mean of $\gamma$ over the scored pixels of a map | lower is better |
+| gamma passing rate | share of scored pixels of a map with $\gamma \le 1$ | higher is better |
 
 NICE compares each method with persistence on the same points: below 1, the method does better
 than persistence.
 
-**Gamma index.** For a forecast map, at each scored pixel $r$ (a 3-pixel border excluded),
+**Gamma index.** It needs full maps. For a forecast map, at each scored pixel $r$,
 
-$$\gamma(r) = \min_{r'} \sqrt{\frac{\lVert r - r'\rVert^2}{\Delta d^2} + \frac{\big(\hat y(r) - y(r')\big)^2}{\Delta k_c^2}},
-\qquad \Delta d = 2 \text{ pixels},\; \Delta k_c = 0.1,$$
+$$\gamma(r) = \min_{r'} \sqrt{\frac{\lVert r - r'\rVert^2}{\Delta d^2} + \frac{\big(\hat y(r) - y(r')\big)^2}{\Delta I^2}},$$
 
-over the measured daytime pixels $r'$ within 3 pixels of $r$. A pixel passes if
-$\gamma(r) \le 1$: the forecast value is found in the measured map within 0.1 of $k_c$ and a few
-pixels. `gamma_map` computes it on a full map (2D, disc of radius 3 pixels). `metric` computes
-it along an image row (1D) when the pixels are consecutive pixels of one row; the 1D values are
-not comparable with the 2D ones.
+over the measured daytime pixels $r'$ within $\lceil 1.5\,\Delta d \rceil$ pixels of $r$ (a border
+of that width is excluded). A pixel passes if $\gamma(r) \le 1$. Defaults: $\Delta d = 2$
+pixels (5 km) and $\Delta I = 0.1$ in $k_c$ (10 % of a clear sky), hence a radius of 3 pixels;
+both are arguments of `gamma_map` and `score_image` (`dta`, `dI`).
 
 **Two ways of averaging.** `metric` pools all scored points of all pixels. The scores of the
 study (table below) were computed map by map over the 65536 pixels, then averaged over the
@@ -290,22 +258,20 @@ maps, each map counting the same. The two give close but different values.
 
 Scores of the study, map by map over the full image, mean over the 24 horizons, 6075 origins
 (the round hours of 2024 with at least one daytime target at the SIRTA), targets with solar
-elevation >= 5 degrees.
+elevation >= 5 degrees. The ELM row is the model with 500 hidden units; the published model
+(2000 units) is better (see above).
 
 | method | RMSE | MAE | MBE | mean gamma | gamma passing rate |
 |---|---|---|---|---|---|
 | | lower is better | lower is better | closer to 0 | lower is better | higher is better |
 | Persistence | 0.3227 | 0.2468 | 0.0798 | 1.786 | 0.512 |
 | BLEND-LS | 0.2707 | 0.2122 | 0.0256 | 1.531 | 0.492 |
-| ELM S1 | 0.2511 | 0.2096 | 0.0158 | 1.532 | 0.430 |
-| ELM S2 | 0.2497 | 0.2080 | 0.0187 | 1.520 | 0.436 |
-| ELM S3 | 0.2444 | 0.2032 | 0.0204 | 1.486 | 0.445 |
+| CLIPER | 0.2645 | 0.2289 | 0.0231 | 1.712 | 0.373 |
+| ELM | 0.2497 | 0.2080 | 0.0187 | 1.520 | 0.436 |
 
-At +6 h the RMSE is about 0.28 for the ELMs and 0.42 for persistence.
-
-These are **in-sample** scores: the ELMs and BLEND-LS were fitted on 2024. A drop of about 2 %
-is expected on another year. The ELMs give smoother maps than persistence: better RMSE and mean
-gamma, lower gamma passing rate.
+These are **in-sample** scores: the ELM, CLIPER and BLEND-LS were fitted on 2024. A drop of
+about 2 % is expected on another year. The ELM and CLIPER give smoother maps than persistence:
+better RMSE and mean gamma, lower gamma passing rate.
 
 ## Pixel positions
 
