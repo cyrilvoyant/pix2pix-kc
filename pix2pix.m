@@ -1,6 +1,6 @@
 %% pix2pix : prévision de kc pixel par pixel, de +15 min à +6 h
-% À lancer en tapant lancer : publish écrit le rapport html/pix2pix.html
-% (code, résultats, figures), puis une fenêtre propose de l'ouvrir une
+% À lancer en tapant lancer : publish écrit le rapport pix2pix.html
+% (code, résultats, figures) dans ce dossier, puis une fenêtre propose de l'ouvrir une
 % fois tout terminé.
 %
 % Quatre méthodes : persistance, BLEND-LS, CLIPER et ELM. Poids 2024, les
