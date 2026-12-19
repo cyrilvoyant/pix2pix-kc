@@ -1,8 +1,2 @@
 html/
 *.asv
-kc_*.mat
-!kc_sirta.mat
-!kc_maps.mat
-pix2pix_results.mat
-forecast_*.mat
-forecast_*.csv

@@ -2,21 +2,11 @@
 
 Copyright (c) 2026 Cyril Voyant, Mines Paris – PSL.
 
-This repository is free for research, teaching and any other **non-commercial** use, provided you cite it (see `CITATION.cff`).
+Ce dépôt est libre pour la recherche, l'enseignement et tout autre usage **non commercial**, à condition de le citer (voir `CITATION.cff`).
 
-## Code
-
-The code (`pix2pix.m`, `matlab/`, `examples/`) is under the **PolyForm Noncommercial License 1.0.0**: https://polyformproject.org/licenses/noncommercial/1.0.0
+Tout le contenu du dépôt (code, poids `weight_elm.mat`, `lambda_cliper.mat`, `lambda_blend.mat`, fichiers d'exemple `kc_sirta.mat` et `kc_maps.mat`) est sous **PolyForm Noncommercial License 1.0.0** : https://polyformproject.org/licenses/noncommercial/1.0.0
 
 Required Notice: Copyright (c) 2026 Cyril Voyant, Mines Paris – PSL
-
-## Model weights
-
-The model weights (distributed separately) are under the **Creative Commons Attribution-NonCommercial 4.0 International** licence (CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/
-
-## Data
-
-No data is distributed in this repository.
 
 ## Full text: PolyForm Noncommercial License 1.0.0
 
