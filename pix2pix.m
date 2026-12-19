@@ -8,11 +8,12 @@
 % html/pix2pix.html (open it in a web browser). Running pix2pix in the
 % Command Window does the same without the report.
 %
-% Before running, set the three lines of section 1. See README.md for the
-% data format and the weights.
+% As delivered, the script runs on kc_sirta.mat (the SIRTA pixel, 2024),
+% which comes with the repository: you only need to unzip the weights.
+% For your own data, change data_file in section 1 (format in README.md).
 
 %% 1. Settings
-data_file = 'kc_data.mat';       % kc (T x P), year, pixels (see README)
+data_file = 'kc_sirta.mat';      % kc (T x P), year, pixels (see README)
 weights   = 'weights';           % folder with the 2024 weights
 hz        = 15;                  % horizon for the series plots, minutes (15, 30, ..., 360)
 addpath('matlab')
@@ -30,9 +31,10 @@ addpath('matlab')
 % Pixel p is in the files whose name holds the range containing p, e.g.
 % p = 32897 (SIRTA) is in s3_32769_33280.mat and blend_ls_32769_33280.mat.
 % The data file holds kc, year and pixels.
+assert(exist(data_file, 'file') > 0, 'missing data file: %s (set data_file in section 1)', data_file);
 need = [fullfile(weights, {'s1.mat'; 's2.mat'; 'cliper.mat'}); fullfile(weights, {'s3'; 'blend_ls'})];
 for n = 1:numel(need)
-    assert(exist(need{n}, 'file') > 0, 'missing: %s (see README, "What to put in the local folder")', need{n});
+    assert(exist(need{n}, 'file') > 0, 'missing: %s. Unzip weights_2024_part1.zip and weights_2024_part2.zip in this folder (README, "What to put in the local folder")', need{n});
 end
 load(data_file, 'kc', 'year', 'pixels')
 blocks = unique(floor((pixels(:)' - 1) / 512)) * 512 + 1;

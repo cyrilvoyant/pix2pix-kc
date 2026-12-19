@@ -57,6 +57,7 @@ pix2pix/
     cliper.mat
     s3/                128 files s3_00001_00512.mat ... s3_65025_65536.mat
     blend_ls/          128 files blend_ls_00001_00512.mat ... blend_ls_65025_65536.mat
+  kc_sirta.mat         SIRTA pixel, 2024 (in the repository)
   kc_data.mat          your data (see below)
 ```
 
@@ -64,13 +65,14 @@ The weights are not stored on GitHub (about 3 GB). They are sent on request by t
 two zip files, `weights_2024_part1.zip` and `weights_2024_part2.zip`. Unzip both in the
 repository folder: together they create `weights/` as above.
 
-Example data files, ready to use, can be sent with the weights (`example_data.zip`). Unzip it in
+`kc_sirta.mat` (the SIRTA pixel, 2024, 50 kB) comes with the repository: `pix2pix.m` and
+`example_1_sirta.m` run on it as soon as the weights are unzipped. Larger example files, ready to
+use, can be sent with the weights (`example_data.zip`). Unzip it in
 the repository folder:
 
 | file | content | used by |
 |---|---|---|
-| `kc_data.mat` | image row 129 (256 pixels, through the SIRTA), 2024 | `pix2pix.m` |
-| `kc_sirta.mat` | the SIRTA pixel only, 2024 | `examples/example_1_sirta.m` |
+| `kc_data.mat` | image row 129 (256 pixels, through the SIRTA), 2024 | `pix2pix.m` with `data_file = 'kc_data.mat'` |
 | `kc_row129.mat` | same as `kc_data.mat` | `examples/example_2_row.m` |
 | `kc_map_2days.mat` | all 65536 pixels, 14 and 15 July 2024 | `examples/example_3_map.m` |
 | `kc_my_pixels.mat` | 3 x 3 pixels around the SIRTA, 2024 | `examples/example_4_my_pixels.m` |

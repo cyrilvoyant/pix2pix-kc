@@ -7,7 +7,7 @@
 
 addpath('../matlab')
 weights = '../weights';
-load('kc_sirta.mat')                       % kc, year, pixels
+load('../kc_sirta.mat')                    % kc, year, pixels (comes with the repository)
 
 %% Prepare and forecast
 D = prepare_inputs(kc, year, pixels);
