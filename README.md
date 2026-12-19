@@ -13,8 +13,9 @@ dans le dossier et taper :
 lancer
 ```
 
-Le rapport `html/pix2pix.html` est calculé, puis une fenêtre propose de l'ouvrir dans le navigateur : format des données, prévisions, erreurs et
-indice gamma. MATLAB R2020b ou plus récent, sans boîte à outils.
+`lancer` calcule le rapport `html/pix2pix.html` (format des données, prévisions, erreurs, indice
+gamma). Quand c'est fini, une fenêtre « Rapport prêt » s'affiche : cliquer sur **Ouvrir** pour le
+voir dans le navigateur. MATLAB R2020b ou plus récent, sans boîte à outils.
 
 ## Autre année, autres pixels
 
