@@ -42,3 +42,6 @@ for m = 1:6
     fprintf('%-12s RMSE %.4f   mean gamma %.3f   gamma passing rate %.1f %%\n', names(m), ...
         sqrt(mean((p(s > 0) - mes(s > 0)).^2)), gm, 100 * gp);
 end
+
+%% Save for example 5
+save('forecast_map.mat', 'F', '-v7.3')

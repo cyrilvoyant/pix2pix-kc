@@ -26,6 +26,7 @@ matlab/            functions
   pixel_grid.m       approximate latitude and longitude of the pixels
   metric.m           RMSE, MAE, MBE, NICE, gamma index, per horizon and method
   gamma_map.m        2D gamma index of one map
+  score_image.m      errors of one forecast map against the measured map (RMSE, MAE, MBE, gamma)
   plot_metric.m      metrics versus horizon
   method_colors.m    one colour per method
   new_figure.m       figure of a given size
@@ -126,6 +127,7 @@ The examples in `examples/` work the same way (`cd examples`, then for instance
 | `example_2_row.m` | image row 129: errors with the gamma index along the row, image of the row through one day |
 | `example_3_map.m` | full 256 x 256 map from one origin, measured and forecast maps, 2D gamma index of each method |
 | `example_4_my_pixels.m` | pixels chosen by row and column, one month of origins, export to a CSV table |
+| `example_5_one_image.m` | one measured image and one forecast image (256 x 256) for the same time: scores and gamma map (run example 3 first) |
 
 The functions can also be called directly:
 
