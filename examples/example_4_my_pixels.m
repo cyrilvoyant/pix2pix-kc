@@ -4,7 +4,7 @@
 
 addpath('../matlab')
 weights = '../weights';
-load('kc_my_pixels.mat')                   % kc (35040 x P), year, pixels
+load('kc_my_pixels.mat')                   % kc (T x P, T = 35136 in 2024), year, pixels
 
 %% Pixel numbers from rows and columns
 % p = 256 (row - 1) + col, row 1 = north, column 1 = west.

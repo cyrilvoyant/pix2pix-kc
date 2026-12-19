@@ -64,6 +64,21 @@ The weights are not stored on GitHub (about 3 GB). They are sent on request by t
 two zip files, `weights_2024_part1.zip` and `weights_2024_part2.zip`. Unzip both in the
 repository folder: together they create `weights/` as above.
 
+Example data files, ready to use, can be sent with the weights (`example_data.zip`). Unzip it in
+the repository folder:
+
+| file | content | used by |
+|---|---|---|
+| `kc_data.mat` | image row 129 (256 pixels, through the SIRTA), 2024 | `pix2pix.m` |
+| `kc_sirta.mat` | the SIRTA pixel only, 2024 | `examples/example_1_sirta.m` |
+| `kc_row129.mat` | same as `kc_data.mat` | `examples/example_2_row.m` |
+| `kc_map_2days.mat` | all 65536 pixels, 14 and 15 July 2024 | `examples/example_3_map.m` |
+| `kc_my_pixels.mat` | 3 x 3 pixels around the SIRTA, 2024 | `examples/example_4_my_pixels.m` |
+
+The examples load their file from their own folder: copy the `kc_*.mat` files used by an example
+into `examples/` before running it. With these files, `publish('pix2pix.m')` runs as is; with your
+own data, write a file in the same format (next section).
+
 ## Input data
 
 One MATLAB file with three variables:
